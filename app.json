@@ -1,0 +1,47 @@
+{
+  "expo": {
+    "name": "Crowd Control",
+    "slug": "crowdcontrol-ite",
+    "version": "1.0.0",
+    "scheme": "crowdcontrol",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.ncosnl.crowdcontrol",
+      "adaptiveIcon": {
+        "backgroundColor": "#F7FBF4",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font"
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "c0fab833-585f-4aeb-b784-d1e98a59448d"
+      }
+    },
+    "owner": "ncosnl",
+    "updates": {
+      "url": "https://u.expo.dev/c0fab833-585f-4aeb-b784-d1e98a59448d"
+    }
+  }
+}
