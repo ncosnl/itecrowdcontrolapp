@@ -82,10 +82,15 @@ export default function FloorMapScreen() {
   const [appliedDeepLinkKey, setAppliedDeepLinkKey] = useState('');
   if (deepLinkKey !== '||' && deepLinkKey !== appliedDeepLinkKey) {
     setAppliedDeepLinkKey(deepLinkKey);
+    const targetFloor: FloorId =
+      params.floor === 'gf' || params.floor === '2f' ? params.floor : floor;
     if (params.floor === 'gf' || params.floor === '2f') {
       setFloor(params.floor);
     }
-    if (typeof params.zone === 'string' && params.zone.trim()) {
+    if (
+      typeof params.zone === 'string' &&
+      FLOORS[targetFloor].zones.some((z) => z.id === params.zone)
+    ) {
       setSelectedId(params.zone);
     }
   }

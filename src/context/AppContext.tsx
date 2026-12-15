@@ -82,7 +82,7 @@ interface AppContextValue {
   routePlan: RoutePlanResult;
   // Community Crowd Check-Ins
   checkIns: CrowdCheckIn[];
-  submitCheckIn: (areaId: string, feeling: 'quiet' | 'mod' | 'busy', zoneId?: string) => void;
+  submitCheckIn: (areaId: string, feeling: 'quiet' | 'mod' | 'busy', zoneId?: string) => boolean;
   // Native Mobile Push Notifications (prompts automatically once on first install)
   pushStatus: PushStatus;
   expoPushToken: string | null;
@@ -126,13 +126,20 @@ function safeParseJson<T>(raw: string | null, fallback: T): T {
   }
 }
 
+export const CHECKIN_COOLDOWN_MS = 15 * 60 * 1000;
+const MAX_CHAT_INPUT_CHARS = 300;
+const MAX_PERSISTED_CHAT_CHARS = 1000;
+const VALID_FEELINGS = new Set<CrowdCheckIn['feeling']>(['quiet', 'mod', 'busy']);
+
 function isValidChatMessage(m: unknown): m is ChatMessage {
   return (
     Boolean(m) &&
     typeof m === 'object' &&
     typeof (m as ChatMessage).id === 'string' &&
     ((m as ChatMessage).sender === 'user' || (m as ChatMessage).sender === 'assistant') &&
-    typeof (m as ChatMessage).text === 'string'
+    typeof (m as ChatMessage).text === 'string' &&
+    (m as ChatMessage).text.length <= MAX_PERSISTED_CHAT_CHARS &&
+    typeof (m as ChatMessage).time === 'string'
   );
 }
 
@@ -151,7 +158,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [optimizePlan, setOptimizePlan] = useState<boolean>(true);
   const [checkIns, setCheckIns] = useState<CrowdCheckIn[]>([]);
   const [pushStatus, setPushStatus] = useState<PushStatus>('idle');
-  const [expoPushToken, setExpoPushToken] = useState<string | null>(null);
+  const expoPushToken: string | null = null;
   const [chat, setChat] = useState<ChatMessage[]>([]);
   const [typing, setTyping] = useState(false);
   const [previewHour, setPreviewHour] = useState<number | null>(null);
@@ -183,33 +190,65 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
         const parsedAlerts = safeParseJson<unknown>(values[2][1], null);
         if (Array.isArray(parsedAlerts)) {
-          setAlerts(parsedAlerts.filter((x): x is string => typeof x === 'string'));
+          const validAlerts = Array.from(
+            new Set(
+              parsedAlerts.filter(
+                (x): x is string => typeof x === 'string' && AREAS.some((a) => a.id === x),
+              ),
+            ),
+          ).slice(0, AREAS.length);
+          setAlerts(validAlerts);
         }
 
         const parsedPlan = safeParseJson<unknown>(values[3][1], null);
         if (Array.isArray(parsedPlan)) {
-          setPlannedIds(
-            parsedPlan.filter(
-              (x): x is string => typeof x === 'string' && AREAS.some((a) => a.id === x),
+          const validPlan = Array.from(
+            new Set(
+              parsedPlan.filter(
+                (x): x is string => typeof x === 'string' && AREAS.some((a) => a.id === x),
+              ),
             ),
-          );
+          ).slice(0, 5);
+          setPlannedIds(validPlan);
         }
 
         const parsedCheckIns = safeParseJson<unknown>(values[4][1], null);
         if (Array.isArray(parsedCheckIns)) {
-          setCheckIns(
-            parsedCheckIns.filter(
-              (c): c is CrowdCheckIn =>
-                Boolean(c) &&
-                typeof c === 'object' &&
-                typeof (c as CrowdCheckIn).id === 'string' &&
-                typeof (c as CrowdCheckIn).areaId === 'string' &&
-                typeof (c as CrowdCheckIn).timestamp === 'number',
-            ),
-          );
+          const nowMs = Date.now();
+          const validCheckIns: CrowdCheckIn[] = [];
+          for (const raw of parsedCheckIns) {
+            if (!raw || typeof raw !== 'object') continue;
+            const c = raw as Partial<CrowdCheckIn>;
+            if (typeof c.id !== 'string' || !c.id) continue;
+            if (typeof c.areaId !== 'string') continue;
+            const matchedArea = AREAS.find((a) => a.id === c.areaId);
+            if (!matchedArea) continue;
+            if (!c.feeling || !VALID_FEELINGS.has(c.feeling)) continue;
+            if (
+              typeof c.timestamp !== 'number' ||
+              !Number.isFinite(c.timestamp) ||
+              c.timestamp > nowMs
+            ) {
+              continue;
+            }
+            const safeTime = typeof c.time === 'string' ? c.time.slice(0, 24) : formatManilaTime();
+            validCheckIns.push({
+              id: c.id,
+              areaId: matchedArea.id,
+              areaName: matchedArea.name,
+              zoneId: typeof c.zoneId === 'string' ? c.zoneId : undefined,
+              feeling: c.feeling,
+              time: safeTime,
+              timestamp: c.timestamp,
+            });
+            if (validCheckIns.length >= 20) break;
+          }
+          setCheckIns(validCheckIns);
         }
 
-        if (values[5][1]) setExpoPushToken(values[5][1]);
+        if (values[5][1]) {
+          AsyncStorage.removeItem(STORAGE.pushToken).catch(() => {});
+        }
         if (values[6][1] === '1') hasPromptedPushRef.current = true;
 
         const savedChat = safeParseJson<unknown>(values[7][1], null);
@@ -331,10 +370,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     await AsyncStorage.setItem(STORAGE.pushPrompted, '1').catch(() => {});
     const res = await registerForMobilePushAsync();
     setPushStatus(res.status);
-    if (res.token) {
-      setExpoPushToken(res.token);
-      AsyncStorage.setItem(STORAGE.pushToken, res.token).catch(() => {});
-    }
   }, []);
 
   const toggleTheme = useCallback(() => {
@@ -382,21 +417,30 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const clearPlan = useCallback(() => setPlannedIds([]), []);
 
   const submitCheckIn = useCallback(
-    (areaId: string, feeling: 'quiet' | 'mod' | 'busy', zoneId?: string) => {
+    (areaId: string, feeling: 'quiet' | 'mod' | 'busy', zoneId?: string): boolean => {
       const area = areas.find((a) => a.id === areaId);
-      if (!area) return;
+      if (!area || !VALID_FEELINGS.has(feeling)) return false;
+      const nowMs = Date.now();
+      const inCooldown = checkIns.some(
+        (c) =>
+          c.areaId === areaId &&
+          c.timestamp <= nowMs &&
+          nowMs - c.timestamp < CHECKIN_COOLDOWN_MS,
+      );
+      if (inCooldown) return false;
       const entry: CrowdCheckIn = {
-        id: `ci-${Date.now()}`,
+        id: `ci-${nowMs}`,
         areaId,
         areaName: area.name,
         zoneId,
         feeling,
         time: formatManilaTime(),
-        timestamp: Date.now(),
+        timestamp: nowMs,
       };
       setCheckIns((prev) => [entry, ...prev].slice(0, 20));
+      return true;
     },
-    [areas],
+    [areas, checkIns],
   );
 
   const requestReply = useCallback(
@@ -437,7 +481,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const sendChat = useCallback(
     (text: string) => {
-      const value = text.trim();
+      const value = text.trim().slice(0, MAX_CHAT_INPUT_CHARS);
       if (!value || typing) return;
 
       const history: AiTurn[] = chat.slice(-10).map((message) => ({

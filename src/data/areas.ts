@@ -505,7 +505,7 @@ export function simulateAreas(date: Date = new Date(), checkIns: CrowdCheckIn[] 
   const nowMs = Date.now();
   const checkInNudge = new Map<string, number>();
   for (const c of checkIns) {
-    if (nowMs - c.timestamp > 30 * 60 * 1000) continue;
+    if (c.timestamp > nowMs || nowMs - c.timestamp > 30 * 60 * 1000) continue;
     const nudge = c.feeling === 'busy' ? 12 : c.feeling === 'quiet' ? -10 : 0;
     checkInNudge.set(c.areaId, clamp((checkInNudge.get(c.areaId) ?? 0) + nudge, -18, 18));
   }

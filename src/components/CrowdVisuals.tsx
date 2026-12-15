@@ -11,7 +11,7 @@ import {
   Stop,
   Svg,
 } from 'react-native-svg';
-import { useApp } from '@/context/AppContext';
+import { CHECKIN_COOLDOWN_MS, useApp } from '@/context/AppContext';
 import {
   Area,
   BUSY_THRESHOLD,
@@ -670,8 +670,9 @@ export function CheckInBar({
   areaName: string;
   zoneId?: string;
 }) {
-  const { colors, submitCheckIn } = useApp();
+  const { colors, checkIns, submitCheckIn } = useApp();
   const [justSubmitted, setJustSubmitted] = useState<string | null>(null);
+  const [remainingMins, setRemainingMins] = useState(0);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -680,8 +681,37 @@ export function CheckInBar({
     };
   }, []);
 
+  useEffect(() => {
+    const computeRemaining = () => {
+      const now = Date.now();
+      const latest = checkIns.find(
+        (c) =>
+          c.areaId === areaId &&
+          c.timestamp <= now &&
+          now - c.timestamp < CHECKIN_COOLDOWN_MS,
+      );
+      if (!latest) {
+        setRemainingMins(0);
+        return false;
+      }
+      const left = CHECKIN_COOLDOWN_MS - (now - latest.timestamp);
+      setRemainingMins(Math.max(1, Math.ceil(left / 60_000)));
+      return true;
+    };
+
+    if (!computeRemaining()) return;
+    const id = setInterval(() => {
+      if (!computeRemaining()) clearInterval(id);
+    }, 30_000);
+    return () => clearInterval(id);
+  }, [checkIns, areaId]);
+
+  const isCoolingDown = remainingMins > 0;
+
   const handleReport = (feeling: 'quiet' | 'mod' | 'busy', label: string) => {
-    submitCheckIn(areaId, feeling, zoneId);
+    if (isCoolingDown) return;
+    const recorded = submitCheckIn(areaId, feeling, zoneId);
+    if (!recorded) return;
     setJustSubmitted(label);
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => setJustSubmitted(null), 3500);
@@ -699,7 +729,11 @@ export function CheckInBar({
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <Icon name="how-to-reg" size={16} color={colors.primary} />
         <Text style={{ fontFamily: font.bodyBold, fontSize: 12.5, color: colors.onSurface }}>
-          {justSubmitted ? `Logged "${justSubmitted}" for ${areaName}` : 'Here right now? Tap to report'}
+          {justSubmitted
+            ? `Logged "${justSubmitted}" for ${areaName}`
+            : isCoolingDown
+              ? `Reported recently • next check-in in ${remainingMins}m`
+              : 'Here right now? Tap to report'}
         </Text>
       </View>
 
@@ -731,8 +765,10 @@ export function CheckInBar({
         ).map((opt) => (
           <Pressable
             key={opt.key}
+            disabled={isCoolingDown}
             onPress={() => handleReport(opt.key, opt.label)}
             accessibilityRole="button"
+            accessibilityState={{ disabled: isCoolingDown }}
             accessibilityLabel={`Report ${areaName} as ${opt.label}`}
             style={({ pressed }) => ({
               flex: 1,
@@ -743,7 +779,7 @@ export function CheckInBar({
               gap: 5,
               borderRadius: radius.full,
               backgroundColor: opt.bg,
-              opacity: pressed ? 0.72 : 1,
+              opacity: isCoolingDown ? 0.45 : pressed ? 0.72 : 1,
             })}
           >
             <Icon name={opt.icon} size={14} color={opt.fg} />

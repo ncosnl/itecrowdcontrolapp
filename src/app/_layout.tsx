@@ -5,7 +5,15 @@ import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import * as Notifications from 'expo-notifications';
 import { AppProvider, useApp } from '@/context/AppContext';
+import { AREAS } from '@/data/areas';
 import { IntroScreen } from '@/components/Intro';
+
+function isAllowedNotificationRoute(route: unknown): route is string {
+  return (
+    typeof route === 'string' &&
+    (route === '/(tabs)/planner' || AREAS.some((a) => route === `/area/${a.id}`))
+  );
+}
 
 function AppTree() {
   const { theme, colors, hydrated, promptPushOnFirstInstall } = useApp();
@@ -40,7 +48,7 @@ function AppTree() {
       const id = response.notification.request.identifier;
       if (handledNotifIdRef.current === id) return;
       const route = response.notification.request.content.data?.route;
-      if (typeof route === 'string' && route.startsWith('/')) {
+      if (isAllowedNotificationRoute(route)) {
         handledNotifIdRef.current = id;
         setIntroDone(true);
         setPendingRoute(route);

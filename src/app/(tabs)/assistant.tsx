@@ -595,6 +595,7 @@ export default function AssistantScreen() {
                   value={draft}
                   onChangeText={setDraft}
                   onSubmitEditing={() => submit(draft)}
+                  maxLength={300}
                   placeholder="Ask about any area, plan, or parking..."
                   placeholderTextColor={colors.onSurfacePlaceholder}
                   accessibilityLabel="Ask Crowd AI"

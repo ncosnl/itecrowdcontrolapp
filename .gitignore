@@ -5,6 +5,7 @@ node_modules/
 dist/
 builds/
 *.apk
+build-log.txt
 graphify-out/
 .agents/
 .claude/

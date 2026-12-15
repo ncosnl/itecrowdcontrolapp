@@ -10,6 +10,8 @@ export function isLiveAiConfigured(): boolean {
   return Boolean(API_KEY.trim());
 }
 
+const VALID_FEELINGS = new Set<CrowdCheckIn['feeling']>(['quiet', 'mod', 'busy']);
+
 function systemPrompt(
   areas: Area[],
   plannedIds: string[] = [],
@@ -23,7 +25,16 @@ function systemPrompt(
 
   const recentReports = checkIns
     .slice(0, 5)
-    .map((c) => `- ${c.areaName}: shopper reported "${c.feeling}" at ${c.time}`)
+    .flatMap((c) => {
+      if (!VALID_FEELINGS.has(c.feeling)) return [];
+      const areaName = areas.find((a) => a.id === c.areaId)?.name;
+      if (!areaName) return [];
+      const safeTime =
+        typeof c.time === 'string' ? c.time.replace(/[\r\n"]/g, '').slice(0, 24) : '';
+      return [
+        `- ${areaName}: shopper reported "${c.feeling}"${safeTime ? ` at ${safeTime}` : ''}`,
+      ];
+    })
     .join('\n');
 
   return `You are Crowd Control, a helpful trip-planning and crowd assistant exclusively for SM City Batangas in Batangas City, Philippines.
@@ -107,10 +118,19 @@ async function requestAnswer(
         throw new Error('Live AI rate limit reached (HTTP 429). Wait a moment and tap Retry.');
       }
       if (response.status === 401 || response.status === 403) {
-        throw new Error(`Live AI authentication failed (HTTP ${response.status}). Check EXPO_PUBLIC_AI_API_KEY in .env.`);
+        throw new Error(
+          __DEV__
+            ? `Live AI authentication failed (HTTP ${response.status}). Check EXPO_PUBLIC_AI_API_KEY in .env.`
+            : 'Live AI authentication failed. Please try again later.',
+        );
       }
-      const detail = await response.text();
-      throw new Error(`Live AI request failed (HTTP ${response.status})${detail ? `: ${detail.slice(0, 120)}` : ''}`);
+      if (__DEV__) {
+        const detail = await response.text();
+        throw new Error(
+          `Live AI request failed (HTTP ${response.status})${detail ? `: ${detail.slice(0, 120)}` : ''}`,
+        );
+      }
+      throw new Error(`Live AI request failed (HTTP ${response.status}). Tap Retry to try again.`);
     }
 
     const data = await response.json();
@@ -143,7 +163,9 @@ export async function askCrowdAiWithMeta(
   if (!isLiveAiConfigured()) {
     return {
       ok: false,
-      error: 'No AI API key configured. Add EXPO_PUBLIC_AI_API_KEY to .env and restart Expo.',
+      error: __DEV__
+        ? 'No AI API key configured. Add EXPO_PUBLIC_AI_API_KEY to .env and restart Expo.'
+        : 'Live AI is currently unavailable.',
     };
   }
 
@@ -158,7 +180,9 @@ export async function askCrowdAiWithMeta(
       error: 'The AI model returned an empty response. Tap Retry to try another route.',
     };
   } catch (error) {
-    console.warn('[Crowd Control] Live AI request failed:', error);
+    if (__DEV__) {
+      console.warn('[Crowd Control] Live AI request failed:', error);
+    }
     return { ok: false, error: formatAiError(error) };
   }
 }

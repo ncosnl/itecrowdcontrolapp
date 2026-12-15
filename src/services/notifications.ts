@@ -1,11 +1,8 @@
 import { Platform } from 'react-native';
-import Constants from 'expo-constants';
-import * as Device from 'expo-device';
 import {
   AndroidImportance,
   cancelScheduledNotificationAsync,
   getAllScheduledNotificationsAsync,
-  getExpoPushTokenAsync,
   getPermissionsAsync,
   requestPermissionsAsync,
   SchedulableTriggerInputTypes,
@@ -97,40 +94,11 @@ export async function registerForMobilePushAsync(): Promise<PushRegistrationResu
       };
     }
 
-    if (!Device.isDevice) {
-      return {
-        status: 'granted',
-        token: null,
-        message: 'Local alerts enabled (remote push token requires a physical phone).',
-      };
-    }
-
-    const projectId =
-      Constants?.expoConfig?.extra?.eas?.projectId ?? Constants?.easConfig?.projectId;
-
-    if (!projectId) {
-      return {
-        status: 'granted',
-        token: null,
-        message: 'Local alerts enabled (configure EAS projectId for remote push).',
-      };
-    }
-
-    try {
-      const tokenResponse = await getExpoPushTokenAsync({ projectId });
-      return {
-        status: 'granted',
-        token: tokenResponse.data,
-        message: 'Push notifications active on this phone.',
-      };
-    } catch {
-      // Local notifications still work even if running in Expo Go / offline
-      return {
-        status: 'granted',
-        token: null,
-        message: 'Local alerts enabled. Use a dev/production build for remote Expo push.',
-      };
-    }
+    return {
+      status: 'granted',
+      token: null,
+      message: 'Local alerts active on this phone.',
+    };
   } catch {
     return {
       status: 'unavailable',

@@ -1,8 +1,14 @@
 node_modules/
 .expo/
+.env
+.env*.local
 builds/
 build-log.txt
 dist/
 .claude/
+.agents/
+graphify-out/
+demo-video/
+scripts/
 android/
 ios/

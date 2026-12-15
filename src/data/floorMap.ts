@@ -90,6 +90,7 @@ export function liveZone(
       (c.zoneId === zone.id ||
         (!c.zoneId && c.areaId === areaId) ||
         (matchedArea?.zoneId === zone.id && c.areaId === areaId)) &&
+      c.timestamp <= nowMs &&
       nowMs - c.timestamp <= 30 * 60 * 1000,
   );
 
