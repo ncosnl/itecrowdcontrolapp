@@ -1,0 +1,319 @@
+{
+  "fps": 60,
+  "width": 1920,
+  "height": 1080,
+  "transitionFrames": 24,
+  "totalDurationInFrames": 3847,
+  "totalDurationSec": 64.12,
+  "voice": "fil-PH-BlessicaNeural",
+  "rate": "+2%",
+  "scenes": [
+    {
+      "id": "scene-01-intro",
+      "title": "Crowd Control",
+      "eyebrow": "SM CITY BATANGAS · LIVE INTELLIGENCE",
+      "text": "Ito ang Crowd Control. Real-time crowd guide para sa SM City Batangas. Para alam mo na agad bago ka pa pumunta.",
+      "paddingSec": 0.45,
+      "audioFile": "audio/scene-01-intro.mp3",
+      "captions": [
+        {
+          "startFrame": 40,
+          "endFrame": 253,
+          "text": "Ito ang Crowd Control Real-time crowd guide para"
+        },
+        {
+          "startFrame": 245,
+          "endFrame": 440,
+          "text": "sa SM City Batangas Para alam mo na"
+        },
+        {
+          "startFrame": 435,
+          "endFrame": 523,
+          "text": "agad bago ka pa pumunta"
+        }
+      ],
+      "wordCount": 23,
+      "layout": "hero-intro",
+      "clipFile": null,
+      "badge": "LIVE CROWD INTELLIGENCE",
+      "bullets": [
+        "Real-time capacity pulse",
+        "Smart queue route planner",
+        "Interactive G/F & 2/F maps"
+      ],
+      "chips": [
+        "SM City Batangas",
+        "Android · iOS · Web"
+      ],
+      "clipPlaybackRate": 1,
+      "audioDurationSec": 9,
+      "audioDelayFrames": 27,
+      "durationSec": 10.3,
+      "durationInFrames": 618,
+      "startInVideoSec": 0
+    },
+    {
+      "id": "scene-02-overview",
+      "title": "Live Mall Pulse",
+      "eyebrow": "OVERVIEW · REAL-TIME SNAPSHOT",
+      "text": "Sa isang tingin lang, kita mo agad ang mall capacity, dami ng tao, at ang pinakatahimik o pinaka-busy na zone. May smooth light at dark mode din.",
+      "paddingSec": 0.35,
+      "audioFile": "audio/scene-02-overview.mp3",
+      "captions": [
+        {
+          "startFrame": 26,
+          "endFrame": 149,
+          "text": "Sa isang tingin lang kita mo agad ang"
+        },
+        {
+          "startFrame": 142,
+          "endFrame": 342,
+          "text": "mall capacity dami ng tao at ang pinakatahimik"
+        },
+        {
+          "startFrame": 339,
+          "endFrame": 524,
+          "text": "o pinaka-busy na zone May smooth light at"
+        },
+        {
+          "startFrame": 521,
+          "endFrame": 583,
+          "text": "dark mode din."
+        }
+      ],
+      "wordCount": 27,
+      "layout": "phone-left",
+      "clipFile": "clips/scene-02-overview.mp4",
+      "badge": "OVERVIEW DASHBOARD",
+      "bullets": [
+        "Instant mall-wide capacity gauge & crowd verdict",
+        "Quietest vs. busiest wings highlighted live",
+        "Seamless Light & Dark Liquid Glass themes"
+      ],
+      "chips": [
+        "Live Mall Pulse",
+        "Light & Dark Glass"
+      ],
+      "clipPlaybackRate": 0.85,
+      "audioDurationSec": 10.2,
+      "audioDelayFrames": 15,
+      "durationSec": 11.2,
+      "durationInFrames": 672,
+      "startInVideoSec": 9.9
+    },
+    {
+      "id": "scene-03-planner",
+      "title": "Smart Visit Planner",
+      "eyebrow": "AUTO QUEUE WAIT OPTIMIZER",
+      "text": "Pumili ng hanggang limang stops at oras ng alis mo. Aayusin ng Smart Order ang ruta mo para mas maikli ang pila.",
+      "paddingSec": 0.4,
+      "audioFile": "audio/scene-03-planner.mp3",
+      "captions": [
+        {
+          "startFrame": 27,
+          "endFrame": 150,
+          "text": "Pumili ng hanggang limang stops at oras ng"
+        },
+        {
+          "startFrame": 147,
+          "endFrame": 346,
+          "text": "alis mo Aayusin ng Smart Order ang ruta"
+        },
+        {
+          "startFrame": 341,
+          "endFrame": 443,
+          "text": "mo para mas maikli ang pila"
+        }
+      ],
+      "wordCount": 22,
+      "layout": "phone-right",
+      "clipFile": "clips/scene-03-planner.mp4",
+      "badge": "SMART VISIT PLANNER",
+      "bullets": [
+        "Pick up to 5 stops and your departure hour",
+        "Smart Order minimizes total queue wait time",
+        "Jump straight into your numbered map route"
+      ],
+      "chips": [
+        "Smart Order · Saves Queue Time",
+        "Arrival Timeline"
+      ],
+      "clipPlaybackRate": 0.952,
+      "audioDurationSec": 7.848,
+      "audioDelayFrames": 15,
+      "durationSec": 8.9,
+      "durationInFrames": 534,
+      "startInVideoSec": 20.7
+    },
+    {
+      "id": "scene-04-floormap",
+      "title": "Interactive Floor Map",
+      "eyebrow": "G/F & 2/F · LIVE HEATMAP & ROUTE",
+      "text": "Silipin ang Ground at Second Floor na may real-time wait pins, heatmap, ruta mo, Time Travel preview, at one-tap crowd check-in.",
+      "paddingSec": 0.35,
+      "audioFile": "audio/scene-04-floormap.mp3",
+      "captions": [
+        {
+          "startFrame": 26,
+          "endFrame": 152,
+          "text": "Silipin ang Ground at Second Floor na may"
+        },
+        {
+          "startFrame": 146,
+          "endFrame": 361,
+          "text": "real-time wait pins heatmap ruta mo Time Travel"
+        },
+        {
+          "startFrame": 357,
+          "endFrame": 490,
+          "text": "preview at one-tap crowd check-in"
+        }
+      ],
+      "wordCount": 25,
+      "layout": "phone-left",
+      "clipFile": "clips/scene-04-floormap.mp4",
+      "badge": "INTERACTIVE FLOOR MAP",
+      "bullets": [
+        "Full G/F & 2/F directories with live wait pins",
+        "Radial crowd heatmap + dashed route overlay",
+        "Time Travel scrubber & 1-tap shopper check-ins"
+      ],
+      "chips": [
+        "Live G/F & 2/F Heatmap",
+        "1-Tap Community Check-In"
+      ],
+      "clipPlaybackRate": 0.98,
+      "audioDurationSec": 8.592,
+      "audioDelayFrames": 15,
+      "durationSec": 9.6,
+      "durationInFrames": 576,
+      "startInVideoSec": 29.2
+    },
+    {
+      "id": "scene-05-forecast",
+      "title": "Forecast & Area Insights",
+      "eyebrow": "SMART SWAPS · HOURLY CHARTS",
+      "text": "Sa Forecast, makikita mo kung kailan maluwag. May Smart Swaps para iwas siksikan, at kada oras na charts para sa bawat zone.",
+      "paddingSec": 0.4,
+      "audioFile": "audio/scene-05-forecast.mp3",
+      "captions": [
+        {
+          "startFrame": 25,
+          "endFrame": 238,
+          "text": "Sa Forecast makikita mo kung kailan maluwag May"
+        },
+        {
+          "startFrame": 230,
+          "endFrame": 408,
+          "text": "Smart Swaps para iwas siksikan at kada oras"
+        },
+        {
+          "startFrame": 401,
+          "endFrame": 507,
+          "text": "na charts para sa bawat zone"
+        }
+      ],
+      "wordCount": 22,
+      "layout": "phone-right",
+      "clipFile": "clips/scene-05-forecast.mp4",
+      "badge": "FORECAST & AREA DETAIL",
+      "bullets": [
+        "Morning, Midday & Evening best-window outlook",
+        "Smart Swaps trade busy hotspots for calm spots",
+        "Tap any area for hourly bars & 6-hour trajectory"
+      ],
+      "chips": [
+        "Smart Hotspot Swaps",
+        "Hourly Crowd Curve"
+      ],
+      "clipPlaybackRate": 1,
+      "audioDurationSec": 8.904,
+      "audioDelayFrames": 15,
+      "durationSec": 9.967,
+      "durationInFrames": 598,
+      "startInVideoSec": 38.4
+    },
+    {
+      "id": "scene-06-ai",
+      "title": "Live Crowd AI",
+      "eyebrow": "INSTANT MALL RECOMMENDATIONS",
+      "text": "Tanungin lang si Crowd AI para sa real-time tips gamit ang totoong wait times, na may zone cards na puwede mong i-add sa plan mo.",
+      "paddingSec": 0.35,
+      "audioFile": "audio/scene-06-ai.mp3",
+      "captions": [
+        {
+          "startFrame": 25,
+          "endFrame": 202,
+          "text": "Tanungin lang si Crowd AI para sa real-time"
+        },
+        {
+          "startFrame": 196,
+          "endFrame": 341,
+          "text": "tips gamit ang totoong wait times na may"
+        },
+        {
+          "startFrame": 336,
+          "endFrame": 486,
+          "text": "zone cards na puwede mong i-add sa plan mo"
+        }
+      ],
+      "wordCount": 27,
+      "layout": "phone-left",
+      "clipFile": "clips/scene-06-ai.mp4",
+      "badge": "CROWD AI ASSISTANT",
+      "bullets": [
+        "Ask in plain English for live recommendations",
+        "Grounded in real wait times & crowd trajectories",
+        "Add suggested spots straight to your Visit Plan"
+      ],
+      "chips": [
+        "Live Crowd AI",
+        "1-Tap + Plan Cards"
+      ],
+      "clipPlaybackRate": 0.972,
+      "audioDurationSec": 8.544,
+      "audioDelayFrames": 15,
+      "durationSec": 9.55,
+      "durationInFrames": 573,
+      "startInVideoSec": 47.97
+    },
+    {
+      "id": "scene-07-outro",
+      "title": "Know Before You Go",
+      "eyebrow": "CROWD CONTROL · SM CITY BATANGAS",
+      "text": "Crowd Control para sa SM City Batangas. Alam mo na, bago ka pumunta.",
+      "paddingSec": 0.65,
+      "audioFile": "audio/scene-07-outro.mp3",
+      "captions": [
+        {
+          "startFrame": 25,
+          "endFrame": 246,
+          "text": "Crowd Control para sa SM City Batangas Alam"
+        },
+        {
+          "startFrame": 244,
+          "endFrame": 335,
+          "text": "mo na bago ka pumunta"
+        }
+      ],
+      "wordCount": 14,
+      "layout": "hero-outro",
+      "clipFile": null,
+      "badge": "SM CITY BATANGAS",
+      "bullets": [
+        "Android APK",
+        "iOS",
+        "Web"
+      ],
+      "chips": [
+        "Know Before You Go"
+      ],
+      "clipPlaybackRate": 1,
+      "audioDurationSec": 6.096,
+      "audioDelayFrames": 15,
+      "durationSec": 7,
+      "durationInFrames": 420,
+      "startInVideoSec": 57.12
+    }
+  ]
+}

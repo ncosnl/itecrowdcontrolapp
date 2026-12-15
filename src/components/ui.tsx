@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -11,9 +10,11 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import { Circle, Path, Svg } from 'react-native-svg';
 import { useApp } from '@/context/AppContext';
 import { font, radius, space } from '@/theme/colors';
 import { formatManilaTime, Tone } from '@/data/areas';
+import { GlassView, type BlurTargetRef } from '@/components/Glass';
 
 export type IconName = React.ComponentProps<typeof MaterialIcons>['name'];
 
@@ -39,22 +40,43 @@ export function Icon({
   );
 }
 
-export function LogoMark({ size = 36 }: { size?: number }) {
-  const { colors } = useApp();
+export function LogoMark({ size = 30 }: { size?: number }) {
+  const { colors, theme } = useApp();
+  const bg = theme === 'dark' ? '#0C3D38' : colors.primary;
   return (
     <View
       style={[
         styles.logo,
-        { width: size, height: size, borderRadius: size / 2, backgroundColor: colors.primary },
+        {
+          width: size,
+          height: size,
+          borderRadius: Math.round(size * 0.32),
+          backgroundColor: bg,
+        },
       ]}
     >
-      <Icon name="radar" size={size * 0.55} color={colors.onPrimary} />
+      <Svg width={size * 0.68} height={size * 0.68} viewBox="0 0 24 24" fill="none">
+        <Path
+          d="M5.5 16.5C7.3 14.3 9.5 13.2 12 13.2C14.5 13.2 16.7 14.3 18.5 16.5"
+          stroke="#ACF847"
+          strokeWidth={2.2}
+          strokeLinecap="round"
+        />
+        <Path
+          d="M8.5 12.2C9.5 11.1 10.7 10.6 12 10.6C13.3 10.6 14.5 11.1 15.5 12.2"
+          stroke="#FFFFFF"
+          strokeWidth={2.1}
+          strokeLinecap="round"
+          strokeOpacity={0.9}
+        />
+        <Circle cx={12} cy={7.2} r={2.2} fill="#FFFFFF" />
+      </Svg>
     </View>
   );
 }
 
 export function LiveTimeBadge() {
-  const { colors } = useApp();
+  const { colors, isOpen } = useApp();
   const [time, setTime] = useState(() => formatManilaTime());
   useEffect(() => {
     const id = setInterval(() => setTime(formatManilaTime()), 20_000);
@@ -62,6 +84,7 @@ export function LiveTimeBadge() {
   }, []);
   return (
     <View
+      accessibilityLabel={`Manila time ${time}, mall ${isOpen ? 'open' : 'closed'}`}
       style={[
         styles.timeBadge,
         {
@@ -70,33 +93,48 @@ export function LiveTimeBadge() {
         },
       ]}
     >
-      <View style={[styles.liveDot, { backgroundColor: colors.secondary }]} />
+      <View
+        style={[
+          styles.liveDot,
+          { backgroundColor: isOpen ? colors.accentLime : colors.outline },
+        ]}
+      />
       <Text style={[styles.timeText, { color: colors.onSurfaceVariant }]}>{time}</Text>
     </View>
   );
 }
 
-export function ThemeToggle({ onPress }: { onPress?: () => void }) {
+export function ThemeToggle({
+  onPress,
+  onDark = false,
+  blurTarget,
+}: {
+  onPress?: () => void;
+  onDark?: boolean;
+  blurTarget?: BlurTargetRef | null;
+}) {
   const { colors, theme, toggleTheme } = useApp();
   return (
-    <Pressable
-      onPress={onPress ?? toggleTheme}
-      accessibilityLabel={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-      style={({ pressed }) => [
-        styles.iconButton,
-        {
-          backgroundColor: colors.surfaceContainerLow,
-          borderColor: colors.outlineVariant,
-          opacity: pressed ? 0.7 : 1,
-        },
-      ]}
-    >
-      <Icon
-        name={theme === 'dark' ? 'light-mode' : 'dark-mode'}
-        size={20}
-        color={colors.primary}
-      />
-    </Pressable>
+    <GlassView variant={onDark ? 'hero' : 'dock'} borderRadius={radius.full} blurTarget={blurTarget}>
+      <Pressable
+        onPress={onPress ?? toggleTheme}
+        accessibilityRole="button"
+        accessibilityLabel={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+        hitSlop={4}
+        style={({ pressed }) => [
+          styles.iconButton,
+          {
+            opacity: pressed ? 0.65 : 1,
+          },
+        ]}
+      >
+        <Icon
+          name={theme === 'dark' ? 'light-mode' : 'dark-mode'}
+          size={19}
+          color={onDark ? '#FFFFFF' : colors.onSurface}
+        />
+      </Pressable>
+    </GlassView>
   );
 }
 
@@ -109,34 +147,14 @@ export function Card({
   style?: StyleProp<ViewStyle>;
   padded?: boolean;
 }) {
-  const { colors, theme } = useApp();
   return (
-    <View
-      style={[
-        styles.card,
-        {
-          backgroundColor:
-            theme === 'dark' ? colors.surfaceContainer : colors.surfaceContainerLowest,
-          borderColor: colors.outlineVariant,
-          ...Platform.select({
-            ios: {
-              shadowColor: '#000',
-              shadowOpacity: theme === 'dark' ? 0 : 0.06,
-              shadowRadius: 8,
-              shadowOffset: { width: 0, height: 2 },
-            },
-            android: { elevation: theme === 'dark' ? 0 : 2 },
-            web: {
-              boxShadow: theme === 'dark' ? 'none' : '0 2px 8px rgba(0,0,0,0.05)',
-            },
-          }),
-        },
-        padded && styles.cardPadded,
-        style,
-      ]}
+    <GlassView
+      variant="surface"
+      borderRadius={radius.lg}
+      style={[padded && styles.cardPadded, style]}
     >
       {children}
-    </View>
+    </GlassView>
   );
 }
 
@@ -149,19 +167,14 @@ export function Tile({
   style?: StyleProp<ViewStyle>;
   tone?: 'low' | 'high';
 }) {
-  const { colors, theme } = useApp();
+  const { colors } = useApp();
   return (
     <View
       style={[
         styles.tile,
         {
           backgroundColor:
-            tone === 'high'
-              ? colors.surfaceContainerHigh
-              : theme === 'dark'
-                ? colors.surfaceContainerLow
-                : colors.surfaceContainerLow,
-          borderColor: colors.outlineVariant,
+            tone === 'high' ? colors.surfaceContainerHigh : colors.surfaceContainerLow,
         },
         style,
       ]}
@@ -176,26 +189,43 @@ export function StatusBadge({
   capacity,
   status,
   label,
+  trendDelta,
   small = false,
 }: {
   tone: Tone;
   capacity?: number;
   status?: string;
   label?: string;
+  trendDelta?: number;
   small?: boolean;
 }) {
   const { colors } = useApp();
   const palette =
-    tone === 'error'
-      ? { bg: colors.errorContainer, fg: colors.onErrorContainer }
-      : tone === 'tertiary'
-        ? { bg: colors.tertiaryContainer, fg: colors.onTertiaryContainer }
-        : { bg: colors.secondaryContainer, fg: colors.onSecondaryContainer };
-  const icon: IconName = tone === 'error' ? 'warning' : tone === 'tertiary' ? 'trending-up' : 'check-circle';
+    tone === 'closed'
+      ? { bg: colors.surfaceContainerHigh, fg: colors.onSurfaceVariant }
+      : tone === 'error'
+        ? { bg: colors.errorContainer, fg: colors.onErrorContainer }
+        : tone === 'tertiary'
+          ? { bg: colors.tertiaryContainer, fg: colors.onTertiaryContainer }
+          : { bg: colors.secondaryContainer, fg: colors.onSecondaryContainer };
+
+  const icon: IconName =
+    tone === 'closed'
+      ? 'schedule'
+      : tone === 'error'
+        ? 'warning'
+        : tone === 'tertiary'
+          ? trendDelta != null && trendDelta < -3
+            ? 'trending-down'
+            : trendDelta != null && trendDelta > 3
+              ? 'trending-up'
+              : 'groups'
+          : 'check-circle';
+
   const text = label ?? (capacity != null ? `${status ?? ''} • ${capacity}%` : status ?? '');
   return (
-    <View style={[styles.badge, { backgroundColor: palette.bg }]}>
-      <Icon name={icon} size={small ? 14 : 16} color={palette.fg} />
+    <View style={[styles.badge, small && styles.badgeSmall, { backgroundColor: palette.bg }]}>
+      <Icon name={icon} size={small ? 13 : 15} color={palette.fg} />
       <Text style={[styles.badgeText, { color: palette.fg, fontSize: small ? 11 : 12 }]}>
         {text}
       </Text>
@@ -417,21 +447,20 @@ const styles = StyleSheet.create({
   timeBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.xs,
-    paddingHorizontal: space.sm,
-    paddingVertical: 3,
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
     borderRadius: radius.full,
     borderWidth: 1,
   },
   liveDot: { width: 7, height: 7, borderRadius: 4 },
-  timeText: { fontFamily: font.mono, fontSize: 11 },
+  timeText: { fontFamily: font.mono, fontSize: 12, fontVariant: ['tabular-nums'] },
   iconButton: {
-    width: 36,
-    height: 36,
+    width: 38,
+    height: 38,
     borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
   },
   card: {
     borderRadius: radius.lg,
@@ -441,17 +470,20 @@ const styles = StyleSheet.create({
   tile: {
     padding: space.md,
     borderRadius: radius.md,
-    borderWidth: 1,
   },
   badge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.xs,
-    paddingHorizontal: space.md,
+    gap: 5,
+    paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: radius.full,
   },
-  badgeText: { fontFamily: font.body, fontWeight: '600' },
+  badgeSmall: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  badgeText: { fontFamily: font.bodyBold, fontVariant: ['tabular-nums'] },
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -461,34 +493,36 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     borderWidth: 1,
   },
-  pillText: { fontFamily: font.body, fontSize: 12, fontWeight: '600' },
+  pillText: { fontFamily: font.bodyBold, fontSize: 12 },
   pillRight: { fontFamily: font.mono, fontSize: 12, opacity: 0.9 },
   segmented: {
     flexDirection: 'row',
     padding: 3,
     borderRadius: radius.full,
     borderWidth: 1,
+    alignSelf: 'flex-start',
   },
-  segment: { paddingHorizontal: space.md, paddingVertical: 5, borderRadius: radius.full },
-  segmentText: { fontFamily: font.body, fontSize: 12, fontWeight: '600' },
+  segment: { paddingHorizontal: space.md, paddingVertical: 6, borderRadius: radius.full },
+  segmentText: { fontFamily: font.bodyBold, fontSize: 12 },
   sectionHeader: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: space.sm },
   sectionHeaderLeft: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm, flex: 1 },
-  sectionTitle: { fontFamily: font.display, fontSize: 22, fontWeight: '600', lineHeight: 28 },
+  sectionTitle: { fontFamily: font.display, fontSize: 22, lineHeight: 28 },
   sectionSubtitle: { fontFamily: font.body, fontSize: 14, lineHeight: 20, marginTop: 2 },
   primaryButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: space.sm,
+    minHeight: 44,
     paddingVertical: 11,
     paddingHorizontal: space.xl,
     borderRadius: radius.full,
   },
-  primaryButtonText: { fontFamily: font.body, fontSize: 14, fontWeight: '600' },
+  primaryButtonText: { fontFamily: font.bodyBold, fontSize: 14 },
   metricBoxInner: { gap: 2 },
-  metricLabel: { fontFamily: font.body, fontSize: 12, fontWeight: '600' },
-  metricValue: { fontFamily: font.display, fontSize: 16, fontWeight: '600', lineHeight: 22 },
-  metricValueLarge: { fontFamily: font.display, fontSize: 30, fontWeight: '700', lineHeight: 36 },
+  metricLabel: { fontFamily: font.bodyBold, fontSize: 12 },
+  metricValue: { fontFamily: font.display, fontSize: 16, lineHeight: 22, fontVariant: ['tabular-nums'] },
+  metricValueLarge: { fontFamily: font.displayBold, fontSize: 32, lineHeight: 38, fontVariant: ['tabular-nums'] },
   metricNote: { fontFamily: font.body, fontSize: 12 },
   safeArea: { flex: 1 },
 });

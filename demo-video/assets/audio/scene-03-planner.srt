@@ -1,0 +1,12 @@
+1
+00:00:00,197 --> 00:00:02,133
+Pumili ng hanggang limang stops at oras ng
+
+2
+00:00:02,195 --> 00:00:05,404
+alis mo Aayusin ng Smart Order ang ruta
+
+3
+00:00:05,429 --> 00:00:07,010
+mo para mas maikli ang pila
+

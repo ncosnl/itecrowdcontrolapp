@@ -2,8 +2,6 @@
   "gf": {
     "label": "Ground Floor",
     "totalPpl": "1,985 ppl on G/F",
-    "imgSrc": "https://lh3.googleusercontent.com/aida/ALJJyrBfvSOW2tRM-f6N39PEJkU4FeH6XFCI8Rirf4vycxSVTN06UpUCDxDOLrKUOxe532xtRK8b-JInpHEKoaOZJZ_dGko9TOpwHXEKxGOLjP0E1pTTQDvbLdIqYIH0c7zZrjH6J8f_nelEDYroh-C5-_SL5n7I2FExcrNhP-4tlyfx8hevGzxc8qcZi1eV-z83j8HhpK_lfzUvtW7IyT9EWdImpISzIOazgPjIM2m9wApE6MyT9HPC832uzPFc",
-    "imgAlt": "Official SM City Batangas Ground Floor directory map",
     "zones": [
       {
         "id": "northwest-entry",
@@ -146,8 +144,6 @@
   "2f": {
     "label": "2nd Floor",
     "totalPpl": "1,740 ppl on 2/F",
-    "imgSrc": "https://lh3.googleusercontent.com/aida/ALJJyrCuDK_NQwcvLICaOLrkg5QWvFE9gmbw4xsQG37rcFVD4Id_XDSibTAelt6vYpIZfKAKJyYbprERznZOn7uKwkfkUc0jeAaAyrbS1vtO4lzRVqzzDhmqJ3VZMdNUXp0fwehQ0Aqae0aV263DDwukxOwl65t4RVmunWCAK9zLTLKXeNMrA8DbBYpByBIRJhCOjBlAwgMwgrdkUzL30VylnvLsacNXFiDlfX25tyzqbJ75GP8lA8vN0NXeuf-b",
-    "imgAlt": "Official SM City Batangas 2nd Floor directory map",
     "zones": [
       {
         "id": "cyberzone",
@@ -162,7 +158,7 @@
         "people": 390,
         "flow": "+22/10m",
         "dwell": "34m",
-        "tip": "Cyberzone is moderately busy near Power Mac Center and smartphone kiosks.",
+        "tip": "Cyberzone is busy near Power Mac Center and smartphone kiosks.",
         "anchorLeft": 49,
         "anchorTop": 14
       },
@@ -265,7 +261,7 @@
         "flow": "+29/10m",
         "dwell": "38m",
         "tip": "Storyland, World of Fun and Kid Zooona are busy with families this afternoon.",
-        "anchorLeft": 52,
+        "anchorLeft": 64,
         "anchorTop": 80
       },
       {

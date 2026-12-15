@@ -7,11 +7,12 @@
     "runtimeVersion": {
       "policy": "appVersion"
     },
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.ncosnl.crowdcontrol"
     },
     "android": {
       "package": "com.ncosnl.crowdcontrol",
@@ -27,12 +28,20 @@
     },
     "plugins": [
       "expo-router",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/android-icon-monochrome.png",
+          "color": "#005C55",
+          "defaultChannel": "crowd-alerts"
+        }
+      ]
     ],
     "extra": {
       "router": {
         "asyncRoutes": {
-          "web": true
+          "web": false
         }
       },
       "eas": {
@@ -41,7 +50,7 @@
     },
     "owner": "ncosnl",
     "updates": {
-      "url": "https://u.expo.dev/c0fab833-585f-4aeb-b784-d1e98a59448d"
+      "enabled": false
     }
   }
 }

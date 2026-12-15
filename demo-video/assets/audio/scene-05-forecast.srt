@@ -1,0 +1,12 @@
+1
+00:00:00,160 --> 00:00:03,591
+Sa Forecast makikita mo kung kailan maluwag May
+
+2
+00:00:03,591 --> 00:00:06,434
+Smart Swaps para iwas siksikan at kada oras
+
+3
+00:00:06,434 --> 00:00:08,088
+na charts para sa bawat zone
+

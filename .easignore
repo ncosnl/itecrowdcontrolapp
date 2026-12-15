@@ -1,0 +1,8 @@
+node_modules/
+.expo/
+builds/
+build-log.txt
+dist/
+.claude/
+android/
+ios/

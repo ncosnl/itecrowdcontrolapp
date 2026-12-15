@@ -1,0 +1,16 @@
+1
+00:00:00,185 --> 00:00:02,109
+Sa isang tingin lang kita mo agad ang
+
+2
+00:00:02,121 --> 00:00:05,332
+mall capacity dami ng tao at ang pinakatahimik
+
+3
+00:00:05,405 --> 00:00:08,370
+o pinaka-busy na zone May smooth light at
+
+4
+00:00:08,431 --> 00:00:09,350
+dark mode din.
+
